@@ -3,7 +3,7 @@
 A prototype of a digital accommodation and facility-management platform for Dharamshalas during large gatherings such as Kumbh Mela (Problem Statement PS 06).
 
 **Live demo:**https://dharma-care.vercel.app/
-> **Status: proposal-stage prototype.** Built in one day from our written proposal. It uses synthetic data, has no server and no login, and is not an approved or deployed service. See [docs/REAL_VS_SIMULATED.md](docs/REAL_VS_SIMULATED.md).
+> **Status: proposal-stage prototype.**It uses synthetic data, has no server and no login, and is not an approved or deployed service. See [docs/REAL_VS_SIMULATED.md](docs/REAL_VS_SIMULATED.md).
 
 ## What it shows
 
@@ -39,9 +39,6 @@ Suggested walkthrough (2 minutes):
 
 Current prototype: one HTML file, vanilla JavaScript, browser localStorage. Proposed production stack: React + TypeScript, FastAPI, PostgreSQL, WebSockets, PWA.
 
-## Team
-
-Shital Jaykar and Ayush Korde, PVG's College of Engineering, Nashik.
 
 ## License
 
