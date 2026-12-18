@@ -1,29 +1,48 @@
-# DharamCare (prototype)
+# DharamCare
 
-Frontend-only prototype with synthetic data. Three views: Pilgrim, Dharamshala manager, Event administrator.
-State is saved in the browser (localStorage). No server, no real data. Proposal only, not an approved service.
+A prototype of a digital accommodation and facility-management platform for Dharamshalas during large gatherings such as Kumbh Mela (Problem Statement PS 06).
 
-## Run locally
-Double-click `index.html`.
+**Live demo:**https://dharma-care.vercel.app/
+> **Status: proposal-stage prototype.** Built in one day from our written proposal. It uses synthetic data, has no server and no login, and is not an approved or deployed service. See [docs/REAL_VS_SIMULATED.md](docs/REAL_VS_SIMULATED.md).
 
-## Put it on GitHub (first time)
-1. Create an account at github.com, then click New repository. Name it `dharamcare`, keep it Public, do not add a README.
-2. In a terminal inside this folder:
-   git init
-   git add .
-   git commit -m "DharamCare prototype"
-   git branch -M main
-   git remote add origin https://github.com/YOUR-USERNAME/dharamcare.git
-   git push -u origin main
-   (If asked to sign in, use the browser prompt, or a Personal Access Token as the password.)
+## What it shows
 
-## Deploy on Vercel (free)
-1. Go to vercel.com and choose Continue with GitHub.
-2. Add New, Project, import `dharamcare`.
-3. Framework Preset: Other. Leave build settings empty. Click Deploy.
-4. Vercel gives you a link like dharamcare-xxxx.vercel.app. Every `git push` redeploys it.
+Three connected views over one shared state:
 
-## Update later
-   git add .
-   git commit -m "describe the change"
-   git push
+| View | What you can do |
+|---|---|
+| Pilgrim | Search Dharamshalas, see estimated free beds and last-updated time, request beds, report a problem, open the location on a map |
+| Dharamshala manager | Check guests in and out on a bed grid, confirm pilgrim requests, mark cleaning and maintenance tasks done, resolve complaints |
+| Event administrator | See beds, occupancy, open tasks and complaints across facilities, stale-data flags and recent activity |
+
+Design principle: the software assists hospitality, it does not obstruct it. Availability is always shown as an estimate with a timestamp, never as a guarantee.
+
+## Try it
+
+Open the live link, or double-click `index.html` locally. Use "Reset demo data" at the bottom of the page to start over.
+
+Suggested walkthrough (2 minutes):
+1. Pilgrim tab: search "Trimbak" and notice the stale-data warning. Send a request for 2 beds at Panchavati Seva Dharamshala.
+2. Manager tab: select the same Dharamshala and confirm the request, which holds the beds. Check a guest in and out.
+3. Admin tab: see the counts and activity log update.
+
+## Documentation
+
+- [Problem statement and scope](docs/PROBLEM_STATEMENT.md)
+- [Architecture: current prototype and proposed production design](docs/ARCHITECTURE.md)
+- [What is real and what is simulated](docs/REAL_VS_SIMULATED.md)
+- [Privacy and safety principles](docs/PRIVACY_AND_SAFETY.md)
+- [Roadmap, pilot plan and KPIs](docs/ROADMAP.md)
+- [Deployment and update guide](docs/DEPLOYMENT.md)
+
+## Tech
+
+Current prototype: one HTML file, vanilla JavaScript, browser localStorage. Proposed production stack: React + TypeScript, FastAPI, PostgreSQL, WebSockets, PWA.
+
+## Team
+
+Shital Jaykar and Ayush Korde, PVG's College of Engineering, Nashik.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

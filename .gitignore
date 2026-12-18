@@ -1,0 +1,17 @@
+# Dependencies and builds (for when this grows into a React/FastAPI project)
+node_modules/
+dist/
+build/
+__pycache__/
+*.pyc
+.venv/
+
+# Secrets: never commit these
+.env
+.env.*
+
+# Tooling and OS files
+.vercel/
+.DS_Store
+Thumbs.db
+.vscode/
