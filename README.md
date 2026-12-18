@@ -2,7 +2,8 @@
 
 A prototype of a digital accommodation and facility-management platform for Dharamshalas during large gatherings such as Kumbh Mela (Problem Statement PS 06).
 
-**Live demo:**https://dharma-care.vercel.app/
+**Live demo:**https://dharma-care.vercel.app/ 
+
 > **Status: proposal-stage prototype.** Built in one day from our written proposal. It uses synthetic data, has no server and no login, and is not an approved or deployed service. See [docs/REAL_VS_SIMULATED.md](docs/REAL_VS_SIMULATED.md).
 
 ## What it shows
@@ -33,7 +34,12 @@ Suggested walkthrough (2 minutes):
 - [What is real and what is simulated](docs/REAL_VS_SIMULATED.md)
 - [Privacy and safety principles](docs/PRIVACY_AND_SAFETY.md)
 - [Roadmap, pilot plan and KPIs](docs/ROADMAP.md)
+- [API reference](docs/API.md)
 - [Deployment and update guide](docs/DEPLOYMENT.md)
+
+## Backend (separate, tested)
+
+`backend/` holds a small FastAPI + SQLite service that enforces the bed-allocation rules (no double allocation, check-out only for active stays, audit log). It has 8 automated tests that run on every push through GitHub Actions. It is not yet connected to the frontend. See [backend/README.md](backend/README.md) and [docs/API.md](docs/API.md).
 
 ## Tech
 
