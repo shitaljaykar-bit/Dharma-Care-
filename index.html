@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DharamCare: Dharamshala accommodation prototype</title>
+<style>
+:root{--ink:#1d2433;--mut:#5b6475;--bg:#f6f7f9;--line:#dfe3ea;--acc:#0f6b6b;--a:#2f855a;--o:#b83b3b;--r:#c58a00;--m:#7a8190}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--ink);color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{font:700 22px Georgia,serif;margin:0}nav{display:flex;gap:6px}
+nav button{background:transparent;color:#cfd5e2;border:1px solid #46506a;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
+nav button.on{background:#fff;color:var(--ink);border-color:#fff}
+.banner{background:#fff4d6;color:#6b4e00;padding:8px 20px;font-size:14px}
+main{max-width:920px;margin:0 auto;padding:20px}h2{font:700 26px Georgia,serif;margin:8px 0 16px}h3{margin:20px 0 8px}
+.mut{color:var(--mut);margin:2px 0}.warn{color:var(--o)}.ok{color:var(--a)}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;font:inherit;margin:4px 0 12px;background:#fff}
+label{display:block;font-weight:600;font-size:14px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:10px 16px;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc)}.btn.sm{padding:4px 10px;margin-left:8px;font-size:14px}
+.card{display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:10px 0}
+.card h3{margin:0}.big{font:700 34px Georgia,serif;color:var(--a);text-align:center;line-height:1}.big.none{color:var(--o)}.big small{display:block;font:12px system-ui;color:var(--mut)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}form{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px;margin:8px 0}
+.bed{border:0;border-radius:8px;color:#fff;padding:10px 4px;font:700 16px system-ui;cursor:pointer}.bed small{display:block;font:12px system-ui}
+.bed.a{background:var(--a)}.bed.o{background:var(--o)}.bed.r{background:var(--r)}.bed.m{background:var(--m)}
+.row{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0}
+.note{background:#e3f4ee;border:1px solid #a9d8c6;border-radius:6px;padding:10px 14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stats div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;color:var(--mut)}.stats b{display:block;font:700 28px Georgia,serif;color:var(--ink)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
+@media(max-width:640px){.two{grid-template-columns:1fr}.card{grid-template-columns:1fr auto}.card .btn{grid-column:1/-1;text-align:center}}
+</style></head><body>
+<header><h1>DharamCare</h1><nav>
+<button data-r="pilgrim" onclick="go('pilgrim')">Pilgrim</button>
+<button data-r="manager" onclick="go('manager')">Dharamshala manager</button>
+<button data-r="admin" onclick="go('admin')">Event administrator</button></nav></header>
+<div class="banner">Prototype with synthetic data. No real Dharamshalas, no server. Data stays in this browser.</div>
+<main id="app"></main>
+<footer><button class="btn ghost" onclick="reset()">Reset demo data</button><p>Proposed solution for Problem Statement 06. Not an approved or deployed service.</p></footer>
+<script>
+const KEY='dharamcare-demo-v1',T=Date.now,$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const beds=(n,o,m)=>Array.from({length:n},(_,i)=>({s:i<o?'o':i>=n-m?'m':'a',g:i<o?'Guest '+(i+1):''}));
+const seed=()=>({fac:[
+ {id:1,name:'Panchavati Seva Dharamshala',area:'Panchavati',beds:beds(24,15,2),upd:T()-5*6e4},
+ {id:2,name:'Trimbak Yatri Niwas',area:'Trimbakeshwar',beds:beds(16,14,0),upd:T()-45*6e4},
+ {id:3,name:'Godavari Ghat Bhakta Niwas',area:'Ramkund',beds:beds(30,9,3),upd:T()-12*6e4}],
+ req:[],cmp:[],log:[],tasks:[{id:1,f:1,t:'Clean washrooms, Block A',d:0},{id:2,f:1,t:'Refill drinking water tank',d:0},{id:3,f:3,t:'Sweep dormitory 2',d:0},{id:4,f:2,t:'Fix leaking tap, ground floor',d:0}]});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=S||seed();
+let role='pilgrim',fid=1,q='',note='';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()};
+const F=id=>S.fac.find(f=>f.id==id),cnt=(f,s)=>f.beds.filter(b=>b.s==s).length;
+const ago=t=>{const m=Math.floor((T()-t)/6e4);return m<1?'just now':m<60?m+' min ago':Math.floor(m/60)+' h ago'};
+const stale=f=>T()-f.upd>30*6e4,ref=p=>p+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+const log=x=>{S.log.unshift({t:T(),x});S.log=S.log.slice(0,8)};
+const opts=()=>S.fac.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('');
+function list(){const r=S.fac.filter(f=>(f.name+f.area).toLowerCase().includes(q.toLowerCase()));
+ return r.length?r.map(f=>`<article class="card"><div><h3>${esc(f.name)}</h3><p class="mut">${esc(f.area)}, updated ${ago(f.upd)}</p>${stale(f)?'<p class="warn">Information may have changed. Call to confirm.</p>':''}</div>
+ <div class="big ${cnt(f,'a')?'':'none'}">${cnt(f,'a')}<small>free beds (estimate)</small></div>
+ <a class="btn ghost" target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query=${encodeURIComponent(f.name+' '+f.area+' Nashik')}">Find on map</a></article>`).join(''):'<p class="mut">No Dharamshala matches your search.</p>'}
+const vP=()=>`<h2>Find a place to stay</h2><input placeholder="Search by name or area" value="${esc(q)}" oninput="q=this.value;$('res').innerHTML=list()"><div id="res">${list()}</div>
+<div class="two"><form onsubmit="return reqBed(this)"><h3>Request beds</h3><label>Dharamshala<select name="f">${opts()}</select></label><label>Number of beds<input name="n" type="number" min="1" max="10" value="2"></label><button class="btn">Send request</button></form>
+<form onsubmit="return report(this)"><h3>Report a problem</h3><label>Dharamshala<select name="f">${opts()}</select></label><label>Type<select name="c"><option>Cleanliness</option><option>Water</option><option>Maintenance</option><option>Safety</option><option>Other</option></select></label><label>What happened?<textarea name="t" required maxlength="200"></textarea></label><button class="btn">Submit report</button></form></div>
+${S.req.length?'<h3>Your requests</h3>'+S.req.slice(0,4).map(r=>`<p class="row"><b>${r.ref}</b>, ${r.n} bed(s) at ${esc(F(r.f).name)}: ${r.st=='done'?'<span class="ok">confirmed by the Dharamshala</span>':'waiting for confirmation'}</p>`).join(''):''}`;
+function reqBed(f){const r={ref:ref('REQ'),f:+f.f.value,n:+f.n.value,st:'new'};S.req.unshift(r);log('Bed request '+r.ref);note=`Request ${r.ref} sent. A free bed shown here is not a guarantee until the Dharamshala confirms.`;save();return false}
+function report(f){const c={ref:ref('CMP'),f:+f.f.value,c:f.c.value,t:f.t.value,st:'open'};S.cmp.unshift(c);log('Complaint '+c.ref+' ('+c.c+')');note=`Report ${c.ref} submitted to the manager.`;save();return false}
+const vM=()=>{const f=F(fid),rq=S.req.filter(r=>r.f==fid&&r.st=='new');return `<h2>Manage a Dharamshala</h2>
+<label>Dharamshala<select onchange="fid=+this.value;render()">${S.fac.map(x=>`<option value="${x.id}" ${x.id==fid?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+<p class="mut">${cnt(f,'o')} in use, ${cnt(f,'r')} held, ${cnt(f,'a')} free, ${cnt(f,'m')} under repair. Last update ${ago(f.upd)}.</p>
+<label>Guest reference for check-in<input id="g" maxlength="30" placeholder="Group code or first name. No ID numbers."></label>
+<div class="grid">${f.beds.map((b,i)=>`<button class="bed ${b.s}" onclick="tap(${i})" title="${esc(b.g)}">${i+1}<small>${{a:'free',o:'in use',r:'held',m:'repair'}[b.s]}</small></button>`).join('')}</div>
+<p class="mut">Tap a free or held bed to check in. Tap an occupied bed to check out. Tap a repair bed to return it to service.</p>
+<button class="btn ghost" onclick="block()">Send one free bed for repair</button>
+<h3>Pilgrim requests</h3>${rq.length?rq.map(r=>`<p class="row"><b>${r.ref}</b> wants ${r.n} bed(s)<button class="btn sm" onclick="conf('${r.ref}')">Confirm and hold beds</button></p>`).join(''):'<p class="mut">No pending requests.</p>'}
+<h3>Hygiene and maintenance tasks</h3>${S.tasks.filter(t=>t.f==fid).map(t=>`<p class="row">${esc(t.t)} ${t.d?`<span class="ok">done ${ago(t.d)}</span>`:`<button class="btn sm" onclick="done(${t.id})">Mark done</button>`}</p>`).join('')||'<p class="mut">No tasks.</p>'}
+<h3>Complaints</h3>${S.cmp.filter(c=>c.f==fid).map(c=>`<p class="row"><b>${c.ref}</b> ${esc(c.c)}: ${esc(c.t)} ${c.st=='open'?`<button class="btn sm" onclick="solve('${c.ref}')">Mark resolved</button>`:'<span class="ok">resolved</span>'}</p>`).join('')||'<p class="mut">No complaints.</p>'}`};
+function tap(i){const f=F(fid),b=f.beds[i],g=$('g').value.trim();
+ if(b.s=='a'||b.s=='r'){b.g=g||b.g||'Walk-in';b.s='o';log(`Check-in, bed ${i+1}, ${f.name}`)}
+ else if(b.s=='o'){b.s='a';b.g='';log(`Check-out, bed ${i+1}, ${f.name}`)}
+ else{b.s='a';log(`Bed ${i+1} back in service, ${f.name}`)}
+ f.upd=T();save()}
+function block(){const f=F(fid),b=f.beds.find(x=>x.s=='a');if(b){b.s='m';f.upd=T();log('A bed sent for repair, '+f.name)}save()}
+function conf(rf){const r=S.req.find(x=>x.ref==rf),f=F(r.f),free=f.beds.filter(b=>b.s=='a');
+ if(free.length<r.n){note=`Only ${free.length} free bed(s). Contact the pilgrim by phone.`;return save()}
+ free.slice(0,r.n).forEach(b=>{b.s='r';b.g=r.ref});r.st='done';f.upd=T();log(`Held ${r.n} bed(s) for ${r.ref}`);save()}
+function done(id){S.tasks.find(t=>t.id==id).d=T();log('Task completed');save()}
+function solve(rf){S.cmp.find(c=>c.ref==rf).st='done';log('Complaint '+rf+' resolved');save()}
+const vA=()=>{const tot=k=>S.fac.reduce((a,f)=>a+(k=='all'?f.beds.length:cnt(f,k)),0),oc=c=>S.cmp.filter(x=>x.f==c&&x.st=='open').length;
+return `<h2>Event overview</h2><div class="stats"><div><b>${S.fac.length}</b>Dharamshalas</div><div><b>${tot('all')}</b>beds in total</div><div><b>${tot('o')+tot('r')}</b>in use or held</div><div><b>${S.cmp.filter(c=>c.st=='open').length}</b>open complaints</div></div>
+<div class="scroll"><table><tr><th>Dharamshala</th><th>Free beds</th><th>In use</th><th>Open tasks</th><th>Open complaints</th><th>Data</th></tr>${S.fac.map(f=>`<tr><td>${esc(f.name)}</td><td>${cnt(f,'a')} of ${f.beds.length}</td><td>${cnt(f,'o')+cnt(f,'r')}</td><td>${S.tasks.filter(t=>t.f==f.id&&!t.d).length}</td><td>${oc(f.id)}</td><td>${stale(f)?'<b class="warn">stale</b>':'fresh, '+ago(f.upd)}</td></tr>`).join('')}</table></div>
+<h3>Recent activity</h3>${S.log.map(l=>`<p class="row">${ago(l.t)}: ${esc(l.x)}</p>`).join('')||'<p class="mut">No activity yet.</p>'}`};
+function render(){$('app').innerHTML=(note?`<p class="note">${esc(note)}</p>`:'')+{pilgrim:vP,manager:vM,admin:vA}[role]();note='';
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.r==role))}
+const go=r=>{role=r;render()};
+function reset(){if(confirm('Reset all demo data?')){S=seed();save()}}
+addEventListener('storage',e=>{if(e.key==KEY&&e.newValue){S=JSON.parse(e.newValue);render()}});
+render();
+</script></body></html>
